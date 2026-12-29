@@ -1,0 +1,9 @@
+# 基线/快照类产物含真实本机数据, 不入仓
+_baseline.json
+stats*.json
+# 公众号排版 HTML 与封面脚本不入仓
+*-article.html
+make_cover_*.py
+make_shots_*.py
+__pycache__/
+*.pyc
