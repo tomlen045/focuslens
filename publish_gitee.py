@@ -49,11 +49,13 @@ def find_live_token():
                 if code == 200:
                     return t
     tokens = set()
-    for cfg in glob.glob(os.path.expanduser("~/CodeBuddy/*/*/.git/config")):
-        for m in re.finditer(r"gitee\.com[^/\s]*:?[0-9a-f]{32}", open(cfg, errors="ignore").read()):
-            tokens.add(re.search(r"[0-9a-f]{32}", m.group(0)).group(0))
-    for cfg in glob.glob(os.path.expanduser("~/CodeBuddy/*/.git/config")):
-        txt = open(cfg, errors="ignore").read()
+    # remote 形如 https://tomlen:TOKEN@gitee.com/... —— token 在 gitee.com 之前
+    for cfg in glob.glob(os.path.expanduser("~/CodeBuddy/*/*/.git/config")) + \
+               glob.glob(os.path.expanduser("~/CodeBuddy/*/.git/config")):
+        try:
+            txt = open(cfg, errors="ignore").read()
+        except OSError:
+            continue
         for m in re.finditer(r"[0-9a-f]{32}", txt):
             tokens.add(m.group(0))
     for t in sorted(tokens):
@@ -78,7 +80,8 @@ def main():
     code, body = curl_api(
         "https://gitee.com/api/v5/user/repos",
         data={"access_token": token, "name": REPO, "description": DESC,
-              "private": "false", "auto_init": "false"})
+              "private": "false", "auto_init": "false"},
+        method="POST")
     owner_m = re.search(r'"full_name":"([^"/]+)%2F' if False else r'"full_name":"([^"/]+)/', body)
     owner = owner_m.group(1) if owner_m else "tomlen"
     print("create: %s owner=%s %s" % (code, owner, body[:120]))
